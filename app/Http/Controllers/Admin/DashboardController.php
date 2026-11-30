@@ -54,6 +54,7 @@ class DashboardController extends Controller
         // Distribusi Kunjungan per Sub Bagian (dinamis, bukan hardcode)
         // ============================================================
         $distribusiSubBagian = SubBagian::withCount('tamus')
+            ->where('status', 'aktif')
             ->orderByDesc('tamus_count')
             ->get();
 

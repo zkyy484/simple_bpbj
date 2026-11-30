@@ -56,10 +56,10 @@
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Alamat Email</label>
                         <p class="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800" x-text="selected.email"></p>
                     </div>
-                    <div>
+                    {{-- <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor HP</label>
                         <p class="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800" x-text="selected.no_telp"></p>
-                    </div>
+                    </div> --}}
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Sub Bagian</label>
                         <select name="id_sub_bagian" x-model="selected.id_sub_bagian"
@@ -80,10 +80,10 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    {{-- <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Permasalahan</label>
                         <p class="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 min-h-[70px]" x-text="selected.permasalahan"></p>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <!-- Kolom Kanan -->

@@ -72,15 +72,16 @@ class LaporanController extends Controller
      */
     protected function filteredQueryPengunjung(Request $request)
     {
-        $tanggalAwal = $request->tanggal_awal;
-        $tanggalAkhir = $request->tanggal_akhir;
-        $pelakuUsaha = $request->pelaku_usaha;
-
         return Tamu::query()
-            ->where('status_aktif', 'aktif')
-            ->when($tanggalAwal, fn($q) => $q->whereDate('created_at', '>=', $tanggalAwal))
-            ->when($tanggalAkhir, fn($q) => $q->whereDate('created_at', '<=', $tanggalAkhir))
-            ->when($pelakuUsaha, fn($q) => $q->where('jenis_permohonan', $pelakuUsaha))
+            ->when($request->filled('tanggal_awal'), function ($q) use ($request) {
+                $q->whereDate('created_at', '>=', $request->tanggal_awal);
+            })
+            ->when($request->filled('tanggal_akhir'), function ($q) use ($request) {
+                $q->whereDate('created_at', '<=', $request->tanggal_akhir);
+            })
+            ->when($request->filled('id_jenis_permohonan'), function ($q) use ($request) {
+                $q->where('id_jenis_permohonan', $request->id_jenis_permohonan);
+            })
             ->latest('id_tamu');
     }
 

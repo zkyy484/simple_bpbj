@@ -20,7 +20,9 @@ class TamuController extends Controller
     // Menampilkan form kunjungan tamu
     public function FormPage()
     {
-        $subBagians = SubBagian::orderBy('nama_sub_bagian')->get();
+        $subBagians = SubBagian::orderBy('nama_sub_bagian')
+        ->where('status','aktif')
+        ->get();
         $tujuans = Tujuan::orderBy('nama_tujuan')->get();
         $jenisPermohonans = JenisPermohonan::where('status', 'aktif')
             ->orderBy('nama_jenis_permohonan')
@@ -35,16 +37,14 @@ class TamuController extends Controller
         $validated = $request->validate([
             'nik_nip' => ['nullable', 'string', 'max:30'],
             'nama_lengkap' => ['required', 'string', 'max:100'],
-            'email' => ['nullable', 'email', 'max:100'],
+            'email' => ['required', 'email', 'max:100'],
             'nomor_telepon' => ['nullable', 'string', 'max:20'],
             'id_jenis_permohonan' => ['nullable', 'exists:jenis_permohonans,id_jenis_permohonan'],
             'nama_perusahaan' => ['nullable', 'string', 'max:100'],
             'id_sub_bagian' => ['required', 'exists:sub_bagians,id_sub_bagian'],
             'id_tujuan' => ['required', 'exists:tujuans,id_tujuan'],
             'permasalahan' => ['nullable', 'string'],
-            'foto' => ['required', 'string'], // Hasil paraf/foto kamera tersimpan di sini
-        ], [
-            'foto.required' => 'Silakan lengkapi Verifikasi Kehadiran terlebih dahulu (menggunakan Paraf atau Foto Kamera).',
+            'foto' => ['nullable', 'string'], // Hasil paraf/foto kamera tersimpan di sini
         ]);
 
         $validated['kode_tiket'] = 'KNS-' . now()->format('Ymd') . str_pad(

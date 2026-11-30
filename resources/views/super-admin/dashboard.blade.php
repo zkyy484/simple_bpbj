@@ -106,7 +106,7 @@
                 <p class="text-sm text-gray-400">Belum ada data kunjungan.</p>
             @else
                 <!-- Mengubah grid menjadi 4 kolom di layar laptop/desktop (lg:grid-cols-4) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3">
                     @foreach ($distribusiSubBagian as $i => $sb)
                         {{-- Warna diterapkan lewat data-attribute + JS, bukan langsung di style="",
                              supaya parser CSS editor tidak salah baca sintaks Blade sebagai CSS. --}}

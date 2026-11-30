@@ -45,11 +45,11 @@
                 {{-- Dropdown Jenis Permohonan (Dinamis dari Master Data) --}}
                 <div class="flex-1 min-w-[160px]">
                     <label class="block text-[11px] font-semibold tracking-wide text-gray-500 uppercase mb-2">
-                        Jenis Permohonan
+                        Jenis Pemohon
                     </label>
                     <select name="id_jenis_permohonan" onchange="this.form.submit()"
                         class="w-full bg-[#f0f2f5] border-none rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
-                        <option value="">Semua Jenis Permohonan</option>
+                        <option value="">Semua Jenis Pemohon</option>
                         @foreach ($jenisPermohonans as $jenis)
                             <option value="{{ $jenis->id_jenis_permohonan }}" 
                                 @selected((int) request('id_jenis_permohonan') === (int) $jenis->id_jenis_permohonan)>

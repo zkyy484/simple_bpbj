@@ -38,11 +38,11 @@
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.email"></span>
                     </div>
-                    <div class="flex gap-2">
+                    {{-- <div class="flex gap-2">
                         <span class="w-32 font-semibold text-gray-700">Nomor HP</span>
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.no_telp"></span>
-                    </div>
+                    </div> --}}
                     <div class="flex gap-2">
                         <span class="w-32 font-semibold text-gray-700">Sub Bagian</span>
                         <span>:</span>
@@ -53,11 +53,11 @@
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.tujuan"></span>
                     </div>
-                    <div class="flex gap-2">
+                    {{-- <div class="flex gap-2">
                         <span class="w-32 font-semibold text-gray-700 shrink-0">Permasalahan</span>
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.permasalahan"></span>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <div class="space-y-4 md:border-l md:border-gray-100 md:pl-10">

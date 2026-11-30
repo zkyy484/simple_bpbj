@@ -46,7 +46,7 @@
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB; border-radius:8px; overflow:hidden; font-size:13.5px;">
                                 <tr style="background-color:#f4efe6;">
                                     <td colspan="2" style="padding:10px 16px; font-weight:700; color:#173860; font-size:12px; letter-spacing:0.6px; text-transform:uppercase;">
-                                        Rincian Permohonan
+                                        Rincian Pemohon
                                     </td>
                                 </tr>
                                 <tr style="border-top:1px solid #E5E7EB;">
