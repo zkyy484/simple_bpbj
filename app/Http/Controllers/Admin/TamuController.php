@@ -10,6 +10,7 @@ use App\Models\SubBagian;
 use App\Models\Respon;
 use App\Models\Tamu;
 use App\Models\Tujuan;
+use App\Models\JenisPermohonan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
@@ -54,35 +55,44 @@ class TamuController extends Controller
             ->orderBy('nama_tujuan')
             ->get();
 
+        $jenisPermohonanList = JenisPermohonan::where('status', 'aktif')
+            ->orderBy('nama_jenis_permohonan')
+            ->get();
+
         if ($request->ajax()) {
             return view('admin.tamu.partials.tabel-tamu', compact('tamus'));
         }
 
-        return view('admin.tamu.index', compact('tamus', 'search', 'admins', 'subBagianList', 'tujuanList'));
+        return view('admin.tamu.index', compact('tamus', 'search', 'admins', 'subBagianList', 'tujuanList', 'tujuanList', 'jenisPermohonanList'));
     }
 
     // Memperbarui data tamu. Khusus role Admin FO, data yang boleh diubah
     // adalah Sub Bagian dan Tujuan. Solusi dan Status Tindak Lanjut TIDAK
     // ikut divalidasi/disimpan di sini agar tidak bisa diubah dari sisi Admin FO.
-    public function update(Request $request, Tamu $tamu)
-    {
-        $validated = $request->validate([
-            'id_sub_bagian' => ['nullable', 'exists:sub_bagians,id_sub_bagian'],
-            'id_tujuan' => ['nullable', 'exists:tujuans,id_tujuan'],
-        ]);
+// Memperbarui seluruh data isian buku tamu oleh Admin FO.
+// Solusi & Status Tindak Lanjut tetap tidak bisa diubah dari sini (wewenang pegawai).
+public function update(Request $request, Tamu $tamu)
+{
+    $validated = $request->validate([
+        'nama_lengkap'        => ['required', 'string', 'max:100'],
+        'email'               => ['nullable', 'email', 'max:100'],
+        'nomor_telepon'       => ['nullable', 'string', 'max:20'],
+        'nama_perusahaan'     => ['nullable', 'string', 'max:100'],
+        'id_jenis_permohonan' => ['nullable', 'exists:jenis_permohonans,id_jenis_permohonan'],
+        'id_sub_bagian'       => ['required', 'exists:sub_bagians,id_sub_bagian'],
+        'id_tujuan'           => ['required', 'exists:tujuans,id_tujuan'],
+        'permasalahan'        => ['nullable', 'string'],
+    ]);
 
-        $tamu->update([
-            'id_sub_bagian' => $validated['id_sub_bagian'] ?? $tamu->id_sub_bagian,
-            'id_tujuan' => $validated['id_tujuan'] ?? $tamu->id_tujuan,
-        ]);
+    $tamu->update($validated);
 
-        ActivityLog::catat(
-            'Ubah Data Tamu',
-            "Memperbarui Sub Bagian/Tujuan tamu atas nama {$tamu->nama_lengkap} (Tiket {$tamu->kode_tiket})."
-        );
+    ActivityLog::catat(
+        'Ubah Data Tamu',
+        "Memperbarui data tamu atas nama {$tamu->nama_lengkap} (Tiket {$tamu->kode_tiket})."
+    );
 
-        return back()->with('success', 'Data tamu berhasil diperbarui.');
-    }
+    return back()->with('success', 'Data tamu berhasil diperbarui.');
+}
 
     // Mengubah status approval + upload paraf admin/pegawai
     public function approval(Request $request, Tamu $tamu)

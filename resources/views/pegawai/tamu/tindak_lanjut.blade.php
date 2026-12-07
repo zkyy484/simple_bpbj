@@ -1,5 +1,9 @@
 <!-- MODAL: TINDAK LANJUTI (EDITABLE) -->
-<div x-data="{ isSaving: false, isSendingEmail: false }" x-show="openTindakLanjut" x-cloak
+@php
+    $jenisMap = ($jenisPermohonans ?? collect())->pluck('nama_jenis_permohonan', 'id_jenis_permohonan');
+@endphp
+
+<div x-data="{ isSaving: false, isSendingEmail: false, jenisMap: @js($jenisMap) }" x-show="openTindakLanjut" x-cloak
     class="fixed inset-0 z-50 flex items-center justify-center p-4">
 
     <div class="absolute inset-0 bg-black/40" @click="if(!isSaving && !isSendingEmail) openTindakLanjut = false"></div>
@@ -38,6 +42,12 @@
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.email"></span>
                     </div>
+                    <div class="flex gap-2">
+                        <span class="w-32 font-semibold text-gray-700 shrink-0">Jam Mengisi</span>
+                        <span>:</span>
+                        <span class="text-gray-800" x-text="selected.jam_isi"></span>
+                    </div>
+
                     {{-- <div class="flex gap-2">
                         <span class="w-32 font-semibold text-gray-700">Nomor HP</span>
                         <span>:</span>
@@ -58,6 +68,40 @@
                         <span>:</span>
                         <span class="text-gray-800" x-text="selected.permasalahan"></span>
                     </div> --}}
+
+                    {{-- EDITABLE: INSTANSI / PERUSAHAAN --}}
+                    <div>
+                        <label class="font-semibold text-gray-700 mb-1 block">
+                            Instansi / Perusahaan
+                        </label>
+                        <input type="text" name="nama_perusahaan" x-model="selected.nama_perusahaan"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-[#173860] outline-none"
+                            placeholder="Masukkan nama instansi atau perusahaan...">
+                    </div>
+
+                    {{-- EDITABLE: JENIS PEMOHON (DARI TABEL jenis_permohonans) --}}
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label class="font-semibold text-gray-700 block">
+                                Jenis Pemohon
+                            </label>
+                            <span class="text-xs text-gray-500">
+                                Saat ini:
+                                <strong class="text-[#173860]"
+                                    x-text="jenisMap[String(selected.id_jenis_permohonan ?? '')] ?? 'Belum dipilih'"></strong>
+                            </span>
+                        </div>
+
+                        <select name="id_jenis_permohonan" x-model="selected.id_jenis_permohonan"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#173860] outline-none">
+                            <option value="">-- Pilih Jenis Pemohon --</option>
+                            @foreach ($jenisPermohonans as $jenis)
+                                <option value="{{ $jenis->id_jenis_permohonan }}">
+                                    {{ $jenis->nama_jenis_permohonan }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <div class="space-y-4 md:border-l md:border-gray-100 md:pl-10">
@@ -77,9 +121,11 @@
                             Dokumen Lampiran <span class="text-gray-400 font-normal text-xs">(Opsional)</span>
                         </label>
 
-                        <input type="file" name="dokumen_lampiran" accept=".pdf,.doc,.docx,.xls,.xlsx"
+                        <input type="file" name="dokumen_lampiran"
+                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,image/*"
                             class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#173860]/10 file:text-[#173860] hover:file:bg-[#173860]/20 border border-gray-200 rounded-lg cursor-pointer focus:outline-none">
-                        <p class="text-[11px] text-gray-400 mt-1">Format: PDF, Word, Excel (Maks. 5MB)</p>
+                        <p class="text-[11px] text-gray-400 mt-1">Format: PDF, Word, Excel, Foto (JPG/PNG/WEBP) (Maks.
+                            5MB)</p>
 
                         <!-- STATUS DOKUMEN TERUNGGAH / BELUM TERUNGGAH -->
                         <div class="mt-2 text-xs">

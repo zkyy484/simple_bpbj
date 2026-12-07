@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Pegawai;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TindakLanjutMail;
 use App\Models\ActivityLog;
+use App\Models\JenisPermohonan;
 use App\Models\Tamu;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\TindakLanjutMail;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,9 @@ class TamuController extends Controller
         $search = $request->search;
         $pegawai = Auth::user();
 
-        $tamus = Tamu::with(['subBagian', 'tujuan', 'pegawai'])
+        $jenisPermohonans = JenisPermohonan::orderBy('nama_jenis_permohonan')->get();
+
+        $tamus = Tamu::with(['subBagian', 'tujuan', 'pegawai', 'jenisPermohonan'])
             ->where('status_aktif', 'aktif')
             ->where('approval', 'approve')
             ->where('id_sub_bagian', $pegawai->id_sub_bagian)
@@ -33,7 +36,7 @@ class TamuController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('pegawai.tamu.index', compact('tamus', 'search', 'pegawai'));
+        return view('pegawai.tamu.index', compact('tamus', 'search', 'pegawai', 'jenisPermohonans'));
     }
 
     public function updateTindakLanjut(Request $request, int $id)
@@ -49,12 +52,16 @@ class TamuController extends Controller
 
         // Validasi input
         $request->validate([
+            'nama_perusahaan' => 'nullable|string|max:255',
+            'id_jenis_permohonan' => 'nullable|exists:jenis_permohonans,id_jenis_permohonan',
             'solusi' => 'required|string',
-            'dokumen_lampiran' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:5120', // Maksimal 5MB
+            'dokumen_lampiran' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png,webp|max:5120', // Maks 5MB
         ], [
+            'nama_perusahaan.max' => 'Nama instansi/perusahaan maksimal 255 karakter.',
+            'id_jenis_permohonan.exists' => 'Jenis pemohon yang dipilih tidak valid.',
             'solusi.required' => 'Kolom solusi wajib diisi.',
-            'dokumen_lampiran.mimes' => 'Format file harus berupa PDF, Word, atau Excel.',
-            'dokumen_lampiran.max' => 'Ukuran file dokumen maksimal 5 MB.',
+            'dokumen_lampiran.mimes' => 'Format file harus berupa PDF, Word, Excel, atau Foto (JPG, PNG, WEBP).',
+            'dokumen_lampiran.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
         // Handle Upload File (jika ada file diunggah) -> disimpan di disk PRIVATE
@@ -76,6 +83,8 @@ class TamuController extends Controller
             $tamu->dokumen_lampiran = $file->storeAs('dokumen_tamu', $safeFileName, 'local');
         }
 
+        $tamu->nama_perusahaan = $request->nama_perusahaan;
+        $tamu->id_jenis_permohonan = $request->id_jenis_permohonan;
         $tamu->solusi = $request->solusi;
 
         // Otomatis ubah status menjadi selesai saat solusi diisi
@@ -110,7 +119,7 @@ class TamuController extends Controller
         }
 
         // ===== proses kirim email =====
-        $tamu->load(['pegawai', 'tujuan', 'subBagian']);
+        $tamu->load(['pegawai', 'tujuan', 'subBagian', 'jenisPermohonan']);
 
         Mail::to($tamu->email)->send(new TindakLanjutMail($tamu));
 
